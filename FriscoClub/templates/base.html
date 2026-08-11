@@ -1,0 +1,251 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}FriscoClub{% endblock %}</title>
+
+    <!-- Google Fonts (Poppins pour les titres / Inter pour le texte) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 CSS & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <!-- Typographie et Styles personnalisés -->
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: #212529;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, h4, h5, h6, .navbar-brand, .btn, .nav-link {
+            font-family: 'Poppins', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-light d-flex flex-column min-vh-100">
+
+    <!-- BARRE DE NAVIGATION -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+        <div class="container">
+            <!-- Logo / Redirection Accueil -->
+            <a class="navbar-brand fw-bold text-warning" href="{% url 'acceuil' %}">
+                <i class="bi bi-cup-straw me-2"></i>FriscoClub
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <!-- BOUTON ACCUEIL -->
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'acceuil' %}active fw-bold{% endif %}" href="{% url 'acceuil' %}">
+                            <i class="bi bi-house-door-fill me-1"></i> Accueil
+                        </a>
+                    </li>
+
+                    <!-- CARTE / MENU -->
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'catalogue' %}active fw-bold{% endif %}" href="{% url 'catalogue' %}">
+                            <i class="bi bi-grid-fill me-1"></i> Carte / Menu
+                        </a>
+                    </li>
+
+                    <!-- GESTION DU STOCK (Gérant uniquement) -->
+                    {% if user.is_authenticated and user.is_gerant %}
+                    <li class="nav-item">
+                        <a class="nav-link text-info fw-bold" href="{% url 'stock_list_html' %}">
+                            <i class="bi bi-box-seam me-1"></i> Gestion du Stock
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-info fw-bold" href="{% url 'create_team_member' %}">
+                            <i class="bi bi-people-fill me-1"></i> Ajouter un membre
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-info fw-bold" href="{% url 'user_management' %}">
+                            <i class="bi bi-person-lines-fill me-1"></i> Gestion des users
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+
+                <!-- Côté droit : Panier et Profil Utilisateur -->
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item me-2">
+                        <a class="btn btn-outline-warning position-relative" href="{% url 'cart_detail' %}">
+                            <i class="bi bi-cart-fill me-1"></i> Panier
+                        </a>
+                    </li>
+
+                    {% if user.is_authenticated %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-white fw-bold" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-fill text-warning"></i> {{ user.username }} ({{ user.role }})
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li>
+                                    <a class="dropdown-item text-danger" href="{% url 'logout' %}">
+                                        <i class="bi bi-box-arrow-right me-2"></i> Déconnexion
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="btn btn-sm btn-light fw-bold" href="{% url 'login' %}">Se connecter</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="container py-4 flex-grow-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- PIED DE PAGE PREMIUM FRISCOCLUB -->
+    <footer class="bg-dark text-white pt-5 pb-3 border-top border-warning border-opacity-10 mt-auto">
+        <div class="container">
+            <div class="row g-4 text-start">
+                
+                <!-- COLONNE 1 : IDENTITÉ & AMBIANCE -->
+                <div class="col-lg-4 col-md-6">
+                    <h5 class="fw-black text-warning text-uppercase tracking-wider mb-3">
+                        <i class="bi bi-glass-rhum me-2"></i>FriscoClub
+                    </h5>
+                    <p class="text-muted small pe-lg-4">
+                        Une expérience lounge exclusive. Parcourez notre carte, commandez instantanément depuis votre table et profitez de vos moments d'exception.
+                    </p>
+                    <!-- Réseaux Sociaux -->
+                    <div class="d-flex gap-2 mt-3">
+                        <a href="#" class="btn btn-sm btn-outline-light rounded-circle d-flex align-items-center justify-content-center footer-social-icon" title="Instagram">
+                            <i class="bi bi-instagram"></i>
+                        </a>
+                        <a href="#" class="btn btn-sm btn-outline-light rounded-circle d-flex align-items-center justify-content-center footer-social-icon" title="Facebook">
+                            <i class="bi bi-facebook"></i>
+                        </a>
+                        <a href="#" class="btn btn-sm btn-outline-light rounded-circle d-flex align-items-center justify-content-center footer-social-icon" title="TikTok">
+                            <i class="bi bi-tiktok"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- COLONNE 2 : NAVIGATION ACCÈS RAPIDE -->
+                <div class="col-lg-2 col-md-6">
+                    <h6 class="text-uppercase fw-bold text-light tracking-wide mb-3">Navigation</h6>
+                    <ul class="list-unstyled footer-links m-0">
+                        <li class="mb-2"><a href="{% url 'acceuil' %}" class="text-muted text-decoration-none small transition-all">Accueil</a></li>
+                        <li class="mb-2"><a href="{% url 'catalogue' %}" class="text-muted text-decoration-none small transition-all">La Carte</a></li>
+                        <li class="mb-2"><a href="{% url 'cart_detail' %}" class="text-muted text-decoration-none small transition-all">Mon Panier</a></li>
+                    </ul>
+                </div>
+
+                <!-- COLONNE 3 : HORAIRES & INFOS -->
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="text-uppercase fw-bold text-light tracking-wide mb-3">Service & Horaires</h6>
+                    <ul class="list-unstyled text-muted small mb-0">
+                        <li class="mb-2 d-flex align-items-start">
+                            <i class="bi bi-clock text-warning me-2 mt-0.5"></i>
+                            <span>Mercredi - Dimanche : 18h00 - 02h00</span>
+                        </li>
+                        <li class="mb-2 d-flex align-items-center">
+                            <i class="bi bi-geo-alt text-warning me-2"></i>
+                            <span>Zone Lounge, Face VIP</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- COLONNE 4 : STATUT DE LA TABLE CLIENT -->
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="text-uppercase fw-bold text-light tracking-wide mb-3">Votre Session</h6>
+                    <p class="text-muted small mb-2">Statut de votre commande en direct :</p>
+                    {% if request.session.numero_table_client %}
+                        <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 rounded-pill px-3 py-2 fs-7 d-inline-flex align-items-center shadow-sm">
+                            <i class="bi bi-phone-vibrate me-2 animate-pulse"></i> Table connectée : {{ request.session.numero_table_client }}
+                        </span>
+                    {% else %}
+                        <span class="badge bg-secondary bg-opacity-10 text-muted border border-secondary border-opacity-25 rounded-pill px-3 py-2 fs-7 d-inline-flex align-items-center">
+                            <i class="bi bi-qr-code-scan me-2"></i> Aucun scan de table
+                        </span>
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <!-- LIGNE INFÉRIEURE : COPYRIGHT D'ORIGINE MIS EN VALEUR -->
+            <div class="row pt-4 mt-4 border-top border-secondary border-opacity-20 text-center text-md-between align-items-center g-2">
+                <div class="col-md-6 text-md-start">
+                    <small class="text-muted">&copy; 2026 FriscoClub — Système de Gestion & Commande</small>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <ul class="list-inline mb-0 footer-sublinks">
+                        <li class="list-inline-item"><a href="#" class="text-muted text-decoration-none small mx-2 transition-all">Mentions Légales</a></li>
+                        <li class="list-inline-item"><a href="#" class="text-muted text-decoration-none small mx-2 transition-all">CGV</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- STYLES CSS SUR-MESURE DU FOOTER -->
+    <style>
+        .fw-black { font-weight: 900; }
+        .tracking-wider { letter-spacing: 0.12em; }
+        .tracking-wide { letter-spacing: 0.06em; }
+        .fs-7 { font-size: 0.78rem; }
+        
+        /* Effets fluides au survol */
+        .footer-links a:hover {
+            color: #ffc107 !important;
+            padding-left: 5px;
+        }
+        .footer-sublinks a:hover {
+            color: #fff !important;
+        }
+        .transition-all {
+            transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        
+        /* Boutons réseaux sociaux circulaires */
+        .footer-social-icon {
+            width: 34px;
+            height: 34px;
+            transition: all 0.3s ease;
+            border-color: rgba(255,255,255,0.15);
+        }
+        .footer-social-icon:hover {
+            background-color: #ffc107 !important;
+            border-color: #ffc107 !important;
+            color: #212529 !important;
+            transform: translateY(-3px);
+        }
+        
+        /* Animation du voyant de table connectée */
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+        .animate-pulse {
+            animation: pulse 2s infinite ease-in-out;
+        }
+    </style>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Script JS static personnalisé -->
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>

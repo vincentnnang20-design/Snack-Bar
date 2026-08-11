@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Gestion du Stock - FriscoClub{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold"><i class="bi bi-box-seam text-warning"></i> Gestion du Stock</h2>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Produit</th>
+                        <th>Quantité en stock</th>
+                        <th>Seuil d'alerte</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in stocks %}
+                    <tr>
+                        <td class="fw-bold">{{ item.Produits_id.nom }}</td>
+                        <td>{{ item.Quantité_actuel }}</td>
+                        <td>{{ item.Seuil_alert }}</td>
+                        <td>
+                            {% if item.Quantité_actuel > item.Seuil_alert %}
+                                <span class="badge bg-success">En stock</span>
+                            {% elif item.Quantité_actuel > 0 %}
+                                <span class="badge bg-warning text-dark">Stock bas</span>
+                            {% else %}
+                                <span class="badge bg-danger">Rupture</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center py-4 text-muted">Aucun article dans le stock.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

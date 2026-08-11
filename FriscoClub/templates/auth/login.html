@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Connexion - FriscoClub{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center my-5">
+    <div class="col-md-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-dark text-white text-center py-3">
+                <h4 class="mb-0"><i class="bi bi-person-circle text-warning"></i> Connexion FriscoClub</h4>
+            </div>
+            <div class="card-body p-4">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post" action="{% url 'login' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="username" class="form-label font-weight-bold">Nom d'utilisateur</label>
+                        <input type="text" name="username" class="form-control" id="username" required placeholder="Ex: gérant1">
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Mot de passe</label>
+                        <input type="password" name="password" class="form-control" id="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-warning w-100 fw-bold mt-3">Se connecter</button>
+                </form>
+
+                <hr class="my-4">
+
+                <div class="card border-warning-subtle bg-light">
+                    <div class="card-body">
+                        <h6 class="fw-bold">Mot de passe oublié ?</h6>
+                        <form method="post" action="{% url 'login' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="forgot_password" value="1">
+                            <div class="mb-2">
+                                <label class="form-label">{{ forgot_form.username.label }}</label>
+                                {{ forgot_form.username }}
+                            </div>
+                            <button type="submit" class="btn btn-outline-warning btn-sm">Envoyer le code</button>
+                        </form>
+
+                        <form method="post" action="{% url 'login' %}" class="mt-3">
+                            {% csrf_token %}
+                            <input type="hidden" name="verify_code" value="1">
+                            <div class="mb-2">
+                                <label class="form-label">{{ verify_form.username.label }}</label>
+                                {{ verify_form.username }}
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label">{{ verify_form.code.label }}</label>
+                                {{ verify_form.code }}
+                            </div>
+                            <button type="submit" class="btn btn-outline-warning btn-sm">Vérifier le code</button>
+                        </form>
+
+                        <form method="post" action="{% url 'login' %}" class="mt-3">
+                            {% csrf_token %}
+                            <input type="hidden" name="new_password" value="1">
+                            {{ new_password_form.username }}
+                            <div class="mb-2">
+                                <label class="form-label">{{ new_password_form.password.label }}</label>
+                                {{ new_password_form.password }}
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label">{{ new_password_form.password_confirm.label }}</label>
+                                {{ new_password_form.password_confirm }}
+                            </div>
+                            {% if new_password_form.non_field_errors %}
+                                <div class="text-danger small">{{ new_password_form.non_field_errors }}</div>
+                            {% endif %}
+                            <button type="submit" class="btn btn-outline-warning btn-sm">Réinitialiser</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
